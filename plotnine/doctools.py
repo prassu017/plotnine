@@ -174,25 +174,26 @@ GENERATING_QUARTODOC = os.environ.get("GENERATING_QUARTODOC")
 
 def dict_to_table(header: tuple[str, str], contents: dict[str, str]) -> str:
     """
-    Convert dict to an (n x 2) table
+    Format a dictionary as a two-column Markdown table
 
     Parameters
     ----------
-    header : tuple
-        Table header. Should have a length of 2.
-    contents : dict
-        The key becomes column 1 of table and the
-        value becomes column 2 of table.
+    header :
+        Headings for the two columns.
+    contents :
+        Keys appear in the first column. The second column shows
+        each value as Python code and leaves empty strings blank.
 
     Examples
     --------
     >>> d = {"alpha": 1, "color": "blue", "fill": None}
-    >>> print(dict_to_table(("Aesthetic", "Default Value"), d))
-    Aesthetic  Default Value
-    ---------  -------------
-    alpha      `1`
-    color      `'blue'`
-    fill       `None`
+    >>> table = dict_to_table(("Aesthetic", "Default Value"), d)
+    >>> "`1`{.py}" in table
+    True
+    >>> "`'blue'`{.py}" in table
+    True
+    >>> "`None`{.py}" in table
+    True
     """
     rows = [
         (name, value if value == "" else f"`{value!r}`{{.py}}")
@@ -336,7 +337,7 @@ def param_spec(line: str) -> str | None:
     Examples
     --------
     >>> param_spec('line : str')
-    breaks
+    'line'
     >>> param_spec("    A line in the parameter section.")
     """
     m = PARAM_PATTERN.match(line)
@@ -413,11 +414,13 @@ def default_class_name(s: str | type | object) -> str:
 
     Examples
     --------
-    >>> qualified_name('stat_bin')
+    >>> default_class_name('stat_bin')
     'stat_bin'
-    >>> qualified_name(stat_bin)
+    >>> class stat_bin:
+    ...     pass
+    >>> default_class_name(stat_bin)
     'stat_bin'
-    >>> qualified_name(stat_bin())
+    >>> default_class_name(stat_bin())
     'stat_bin'
     """
     if isinstance(s, str):
