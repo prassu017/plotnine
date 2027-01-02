@@ -212,28 +212,24 @@ class geom_raster(geom):
 
     @staticmethod
     def draw_legend(
-        data: pd.Series[Any], da: DrawingArea, lyr: layer
+        data: dict[str, Any], da: DrawingArea, lyr: layer
     ) -> DrawingArea:
         """
-        Draw a rectangle in the box
+        Draw a borderless raster cell in the legend key
 
         Parameters
         ----------
-        data : Series
-            Data Row
-        da : DrawingArea
-            Canvas
-        lyr : layer
-            Layer
+        data :
+            Aesthetic values for the key.
+        da :
+            Drawing area for the key.
+        lyr :
+            Layer represented by the key.
 
         Returns
         -------
-        out : DrawingArea
+        :
+            The drawing area with the filled cell.
         """
-        # The polygon key needs border aesthetics, but raster cells
-        # do not have a border
-        data = data.copy()
-        data["color"] = None
-        data["size"] = 0
-        data["linetype"] = "solid"
+        data = dict(data, color=None, size=0, linetype="solid")
         return geom_polygon.draw_legend(data, da, lyr)
